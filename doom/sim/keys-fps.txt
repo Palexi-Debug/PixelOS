@@ -1,0 +1,26 @@
+# FPS-Anzeige einschalten, zurueck ins Spiel, laufen und drehen (in Echtzeit, ohne -lock)
+60 S
+64 -
+90 S
+94 -
+120 S
+140 -
+200 P
+260 -
+270 D
+274 -
+284 S
+288 -
+298 U
+302 -
+310 U
+314 -
+326 S
+330 -
+342 P
+346 -
+358 P
+362 -
+440 U
+520 L
+700 -

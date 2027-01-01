@@ -1,0 +1,32 @@
+PixelOS-Aenderungen am AppoTech-SDK (9d2445c), src/adc.c. Anwenden: patch -p1 < diese Datei (im SDK-Ordner).
+1. Der ADC wurde manchmal mitten in der Wandlung gelesen ("jetzt+1 Tick" kann schon nach einer Mikrosekunde ablaufen,
+   das Belegt-Bit ist dann noch nicht gesetzt). Gemessen an den Tasten: Zwischenwerte wie 511, 767, 895.
+2. Holt das Programm einen Wert erst nach mehr als 5 ms ab (es hat gerade gemalt), galt er als Fehler, obwohl er fertig war:
+   Akku-Anzeige sprang auf "?". Jetzt zaehlt die Frist ab dem echten Start und fertige Werte gelten immer.
+
+--- a/src/adc.c	2026-12-31 01:15:20.143941269 +0100
++++ b/src/adc.c	2026-12-31 01:15:20.130943042 +0100
+@@ -15,7 +15,7 @@
+ int apx_adc_begin(unsigned owner,unsigned channel){
+  if(!valid(owner)||!(users&owner)||channel>11)return -1;
+  if(active)return 1;
+- active=owner;started=0;uint32_t now=apx_ticks();deadline=now+164;settled=now+1;
++ active=owner;started=0;uint32_t now=apx_ticks();deadline=now+164;settled=now+2;
+  /* Stock bootstrap waits between channel selection and start. Allow one
+   * reference tick for the analog mux and another for busy assertion/result
+   * publication; an immediately clear busy flag is not a fresh conversion. */
+@@ -23,10 +23,12 @@
+ }
+ int apx_adc_result(unsigned owner,uint16_t *result){
+  if(!valid(owner)||!result||active!=owner)return -1;
+- if(apx_deadline_expired(deadline)){apx_spr_write(0x9170,0x10);active=0;return -1;}
+  if(!apx_deadline_expired(settled))return 0;
+- if(!started){apx_spr_write(0x9170,apx_spr_read(0x9170)|0x80u);started=1;settled=apx_ticks()+1;return 0;}
++ /* The caller may come back late (it was drawing or using the card): count the limit from the real start, and take a
++  * finished conversion even when it is collected after the limit. */
++ if(!started){uint32_t now=apx_ticks();apx_spr_write(0x9170,apx_spr_read(0x9170)|0x80u);started=1;settled=now+2;deadline=now+164;return 0;}
+  if(!(apx_spr_read(0x9170)&0x40)){*result=apx_spr_read(0x9178)&1023;active=0;return 1;}
++ if(apx_deadline_expired(deadline)){apx_spr_write(0x9170,0x10);active=0;return -1;}
+  return 0;
+ }
+ void apx_adc_release(unsigned owner){

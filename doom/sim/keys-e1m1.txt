@@ -1,0 +1,23 @@
+# Bild Tasten (S Ausloeser, U/D/L/R, P Power, - nichts)
+60 S
+64 -
+80 S
+84 -
+100 S
+104 -
+120 S
+124 -
+200 U
+260 R
+275 U
+330 S
+340 L
+352 U
+420 R
+430 U
+500 S
+520 L
+540 U
+640 R
+660 U
+760 -

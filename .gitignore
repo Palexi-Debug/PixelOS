@@ -1,0 +1,27 @@
+__pycache__/
+.venv/
+.env
+.env.*
+*.pem
+*.key
+*known-hosts*
+*authorized_keys*
+*.lock
+*.bin
+*.pxf
+*.PXF
+*.elf
+*.img
+*.rom
+*.hex
+*.uf2
+*.dump
+*.jsonl
+*.log
+backups/
+dumps/
+build/
+pixel-usb
+
+# Die Desktop-App ist ein Programm: ihre genauen Paketstaende gehoeren dazu
+!desktop/Cargo.lock

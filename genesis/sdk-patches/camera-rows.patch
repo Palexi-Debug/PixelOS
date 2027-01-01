@@ -1,0 +1,24 @@
+PixelOS-Aenderung am AppoTech-SDK (9d2445c), src/camera_files.c. Anwenden: patch -p1 < diese Datei (im SDK-Ordner).
+Ein Programm kann die Zeilenzahl des Livebilds bestimmen. PixelOS nimmt 164 statt 176, damit 4:3 unverzerrt bleibt; die Farbe liegt dann direkt hinter diesen Zeilen.
+
+diff --git a/src/camera_files.c b/src/camera_files.c
+index e840a42..0113593 100644
+--- a/src/camera_files.c
++++ b/src/camera_files.c
+@@ -23,6 +23,7 @@ static uint32_t next_pattern;
+ static uint32_t frames,sequence,jpeg_bytes,preview_buffer;
+ __attribute__((weak,noinline)) void apx_camera_preview_overlay(uint8_t *y,uint8_t *vu,unsigned pitch){(void)y;(void)vu;(void)pitch;}
+ __attribute__((weak,noinline)) void apx_camera_preview_start(void){}
++__attribute__((weak,noinline)) unsigned apx_camera_preview_rows(void){return APX_DISPLAY_HEIGHT;}
+ static uint32_t get32(const uint8_t *p) {return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;}
+ static void cooperate(void) {apx_usb_poll();apx_buttons_poll();apx_display_poll();apx_maintenance();}
+ static uint32_t failure(unsigned e) {return e?0x500u+e:0;}
+@@ -151,7 +152,7 @@ void apx_camera_files_poll(void) {
+   }
+   if(!capturing&&!pending){
+    unsigned slot=displaying==1?1:0;
+-   int e=apx_camera_scaled_start(preview[slot]+32,PREVIEW_BYTES,APX_DISPLAY_WIDTH,APX_DISPLAY_HEIGHT,PREVIEW_PITCH);
++   int e=apx_camera_scaled_start(preview[slot]+32,PREVIEW_BYTES,APX_DISPLAY_WIDTH,apx_camera_preview_rows(),PREVIEW_PITCH);
+    if(e){error=e;job=5;}else capturing=slot+1;
+   }
+  }

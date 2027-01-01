@@ -1,0 +1,17 @@
+PixelOS-Aenderung am AppoTech-SDK (9d2445c), third_party/fatfs/ffconf.h. Anwenden: patch -p1 < diese Datei (im SDK-Ordner).
+FF_FS_NORTC laesst sich von aussen setzen: PixelOS gibt Dateien damit Datum und Uhrzeit, alle anderen Programme bleiben wie bisher.
+
+diff --git a/third_party/fatfs/ffconf.h b/third_party/fatfs/ffconf.h
+index c11ec0f..acd3cdf 100644
+--- a/third_party/fatfs/ffconf.h
++++ b/third_party/fatfs/ffconf.h
+@@ -253,7 +253,9 @@
+ /  Note that enabling exFAT discards ANSI C (C89) compatibility. */
+ 
+ 
++#ifndef FF_FS_NORTC
+ #define FF_FS_NORTC		1
++#endif
+ #define FF_NORTC_MON	1
+ #define FF_NORTC_MDAY	1
+ #define FF_NORTC_YEAR	2026

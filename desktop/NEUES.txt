@@ -1,0 +1,81 @@
+# Was ist neu? Die App zeigt das auf der Seite Update.
+# "= Programm Version | Datum" beginnt eine Ausgabe, jede Zeile mit "-" ist ein Punkt. Liegt eine NEUES.txt neben der App, zählt diese mit.
+
+= PixelOS 1.1 | 01.01.2027
+- Kamera und App arbeiten zusammen: Update, Backup und Rettungsmenü per Knopf (Beta)
+- Claude im neuen Stil mit Laptop
+- Animationen laufen immer flüssig, das Licht geht nach 15 Sekunden herunter
+= PixelOS 1.0.10 | 01.01.2027
+- Animationen laufen immer mit voller Geschwindigkeit, auch wenn du länger nichts drückst
+= PixelOS 1.0.9 | 01.01.2027
+- Das Display wird schon nach 15 Sekunden dunkler, das spart Akku
+- Die Strom- und Ruckler-Tests sind wieder raus
+= PixelOS 1.0.8 | 01.01.2027
+- Testversion: misst, was Akku spart und wo es ruckelt
+= PixelOS 1.0.7 | 01.01.2027
+- Testversion mit Stromtest auf der Seite Batterie
+- Innen aufgeräumt, an der Bedienung ändert sich nichts
+= PixelOS 1.0.5 | 01.01.2027
+- Am PC bleibt die Kamera wieder ruhig, Claude klettert nicht mehr durchs Kabel
+= PixelOS 1.0.4 | 01.01.2027
+- Updates per Knopf in der App (Linux, Beta)
+- Claude im neuen Stil, mit Laptop und größerer Brille
+= PixelOS 1.0.3 | 01.01.2027
+- Backup per Knopf in der App (Linux, Beta)
+= PixelOS 1.0.2 | 01.01.2027
+- Die App kann das Rettungsmenü öffnen (Linux)
+- Nach dem Auswerfen beendet die Kamera USB von selbst
+= PixelOS 1.0.1 | 01.01.2027
+- Das Rettungsmenü lässt sich in den Optionen öffnen
+= PixelOS 1.0 | 01.01.2027
+- Die erste fertige Version
+- Neuer Abspann
+= PixelOS 0.9.13 | 01.01.2027
+- Das Display läuft langsamer, wenn nichts passiert
+= PixelOS 0.9.12 | 01.01.2027
+- Zeichnet im Leerlauf nur noch halb so oft
+= PixelOS 0.9.11 | 01.01.2027
+- Am PC heißt die Kamera jetzt „PIXI Kamera“
+= PixelOS 0.9.10 | 31.12.2026
+- Anleitung beim ersten Einschalten, Claude zeigt die Tasten
+= PixelOS 0.9.9 | 31.12.2026
+- Zeigt, wie lange der Akku noch hält
+- Aufnahmen gehen bis kurz vor Schluss
+= PixelOS 0.9.8 | 31.12.2026
+- Misst einmal den ganzen Akku durch
+= PixelOS 0.9.7 | 31.12.2026
+- Der Abspann läuft gleichmäßig
+= PixelOS 0.9.6 | 31.12.2026
+- Neue Kamera-Oberfläche mit ganzem Bild
+- Leiste für Foto, Video und Zeitraffer
+= PixelOS 0.9.5 | 31.12.2026
+- Datum und Uhrzeit
+- Das Display wird nach 30 Sekunden dunkler
+= PixelOS 0.9.4 | 31.12.2026
+- Videos überstehen eine volle Karte und Stromausfall
+- Einstellungen gehen kaum noch verloren
+= PixelOS 0.9.3 | 31.12.2026
+- Memory mit eigenen Fotos
+- Bestwerte von Snake und Memory bleiben gemerkt
+= PixelOS 0.9.2 | 31.12.2026
+- PixelOS liegt jetzt in der Kamera und startet ohne Karte
+
+= Recovery Update 11 | 01.01.2027
+- Alles bewegt sich wieder flüssig, auch am PC
+= Recovery Update 10 | 01.01.2027
+- Installiert Updates, die die App schickt
+- Claude im neuen Stil
+= Recovery Update 9 | 01.01.2027
+- Am PC ist die Karte von selbst da
+- Backups bekommen Datum und Uhrzeit
+= Recovery Update 8 | 01.01.2027
+- Updates gehen mit mehr als zwei Akkubalken auch ohne Kabel
+= Recovery Update 7 | 01.01.2027
+- Am PC heißt es jetzt „PIXI Rettungsmenue“
+= Recovery Update 6 | 31.12.2026
+- Installiert PixelOS fest in die Kamera
+
+= DOOM | 31.12.2026
+- Flüssiger durch Zwischenbilder, FPS-Anzeige in den Optionen
+- Fünf Helligkeitsstufen
+- Große Schrift und Akku-Anzeige

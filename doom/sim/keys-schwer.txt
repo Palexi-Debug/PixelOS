@@ -1,0 +1,25 @@
+# Schwierigkeit: alle fuenf Namen, dann im Spiel nochmal
+60 S
+64 -
+80 S
+84 -
+100 U
+104 -
+120 U
+124 -
+140 D
+144 -
+160 D
+164 -
+180 D
+184 -
+200 D
+204 -
+220 S
+224 -
+250 S
+254 -
+380 P
+440 -
+460 S
+464 -

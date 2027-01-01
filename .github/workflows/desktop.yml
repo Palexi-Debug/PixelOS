@@ -1,0 +1,64 @@
+# Desktop-App unter Linux und Windows testen und fertige Programme bauen.
+name: Desktop-App
+on:
+  push:
+    # Die Tests vergleichen NEUES.txt mit den Versionen dort
+    paths: ['desktop/**', 'genesis/src/app.h', 'genesis/lifeboat/menu.h', '.github/workflows/desktop.yml']
+    branches: [main]
+# Ein neuer Stand macht den alten Lauf ueberfluessig
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  bauen:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            desktop/target
+          key: ${{ runner.os }}-${{ hashFiles('desktop/Cargo.lock') }}
+          # Aendert sich nur ein Baustein, den letzten Stand nehmen statt alles neu zu bauen (3 statt 12 Minuten)
+          restore-keys: ${{ runner.os }}-
+      - run: rustup update stable --no-self-update && rustup default stable
+      - run: cargo test --locked
+      - name: Was Windows ueber Laufwerke und USB sagt
+        if: runner.os == 'Windows'
+        run: cargo test --locked windows_antwortet -- --nocapture
+      - name: Helfer zum Flashen wirklich starten und die Systemplatte nach ihrem Namen fragen
+        if: runner.os == 'Windows'
+        timeout-minutes: 5
+        run: |
+          cargo build --locked
+          PIXELOS_TEST_HELFER="$(cygpath -w "$PWD/target/debug/pixelos-desktop.exe")" cargo test --locked fenster -- --nocapture --test-threads=1
+      - run: cargo build --release --locked
+      - name: Fenster wirklich oeffnen und ein Bild davon machen
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -qy xvfb libgl1-mesa-dri libegl1 libxkbcommon-x11-0 libxcursor1 libxi6 libxrandr2
+          mkdir -p demo/KARTEN/PIXI/PHOTO demo/KARTEN/PIXI/VIDEO demo/PC
+          cargo build --locked
+          PIXELOS_DEMO=$PWD/demo PIXELOS_TEST="4 bild $PWD/demo/bild.png;6 ende" LIBGL_ALWAYS_SOFTWARE=1 timeout 60 xvfb-run -a -s "-screen 0 1280x800x24" target/debug/pixelos-desktop
+          test -s demo/bild.png
+      - name: Programm richtig benennen
+        run: |
+          mkdir -p fertig
+          if [ "$RUNNER_OS" = Windows ]; then cp target/release/pixelos-desktop.exe fertig/PixelOS-Companion.exe; else cp target/release/pixelos-desktop fertig/PixelOS-Companion; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PixelOS-Companion-${{ runner.os }}
+          path: desktop/fertig/
+          retention-days: 30

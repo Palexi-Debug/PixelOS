@@ -1,0 +1,43 @@
+PixelOS-Aenderung am AppoTech-SDK (9d2445c), src/display.c. Anwenden: patch -p1 < diese Datei (im SDK-Ordner).
+Vor jeder schnellen Uebertragung rechnet die CPU das Bild um, gemessen 0,17 ms je Zeile, das ist etwa die Haelfte der Zeit
+beim Seitenwechsel. Oberflaechen bestehen meist aus Flaechen: gleiche 2x2-Bloecke uebernehmen jetzt das letzte Ergebnis.
+Das Ergebnis ist Byte fuer Byte dasselbe.
+
+--- a/src/display.c	2026-12-31 11:24:36.264387428 +0100
++++ b/src/display.c	2026-12-31 11:25:27.626351098 +0100
+@@ -230,14 +230,27 @@
+ static uint8_t clamp_chroma(int value) {
+     return value<0?0:value>255?255:value;
+ }
++typedef uint32_t __attribute__((may_alias)) pixel_pair;
+ static void convert_strip(void) {
+     dma_pitch=(rect_w+31)&~31u;dma_rows=rect_h;
+     const uint16_t *first=source+conversion_row*stride,*second=first+stride;
+     uint8_t *y_out=dma_frame+conversion_row*dma_pitch;
+     uint8_t *vu_out=dma_frame+rect_h*dma_pitch+(conversion_row/2)*dma_pitch;
+     memset(y_out,0,dma_pitch*2);memset(vu_out,128,dma_pitch);
++    /* User interfaces are mostly flat: when both rows show the same two pixels as the last such block, reuse its result. */
++    const int paired=!((uintptr_t)first&3)&&!((uintptr_t)second&3);
++    uint32_t last=0;unsigned known=0;
+     for(unsigned x=0;x<rect_w;x+=2) {
+         int u=0,v=0;
++        uint32_t pair=0;unsigned same=0;
++        if(paired) {
++            pair=*(const pixel_pair *)(const void *)(first+x);same=pair==*(const pixel_pair *)(const void *)(second+x);
++            if(same&&known&&pair==last) {
++                y_out[x]=y_out[dma_pitch+x]=y_out[known-2];y_out[x+1]=y_out[dma_pitch+x+1]=y_out[known-1];
++                vu_out[x]=vu_out[known-2];vu_out[x+1]=vu_out[known-1];
++                continue;
++            }
++        }
+         for(unsigned dy=0;dy<2;++dy)for(unsigned dx=0;dx<2;++dx) {
+             unsigned pixel=(dy?second:first)[x+dx];
+             const struct rgb_component *r=&rgb_red[pixel>>11];
+@@ -249,6 +262,7 @@
+         /* Full-range BT.601; this board consumes V,U, not U,V. */
+         vu_out[x]=clamp_chroma(128+(v>>10));
+         vu_out[x+1]=clamp_chroma(128+(u>>10));
++        if(same){last=pair;known=x+2;}
+     }
+     conversion_row+=2;luma=dma_frame;chroma=dma_frame+dma_pitch*rect_h;
+ }

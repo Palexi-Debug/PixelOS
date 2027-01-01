@@ -1,0 +1,23 @@
+# Rundgang im ersten Raum von E1M1: Blick ueber den See, drehen, laufen, schiessen
+60 S
+64 -
+80 S
+84 -
+100 S
+104 -
+120 S
+124 -
+200 U
+228 L
+250 U
+275 L
+290 R
+330 U
+345 S
+355 R
+400 U
+430 L
+480 U
+520 R
+570 D
+600 -

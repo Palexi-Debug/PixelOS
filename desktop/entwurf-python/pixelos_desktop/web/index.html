@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PixelOS Desktop</title>
+<link rel="icon" href="claude.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1><canvas data-text="PixelOS" data-groesse="4"></canvas></h1>
+  <nav aria-label="Bereiche">
+    <button type="button" data-seite="kamera" aria-current="page">Kamera</button>
+    <button type="button" data-seite="fotos">Fotos</button>
+    <button type="button" data-seite="update">Update</button>
+    <button type="button" data-seite="backups">Backups</button>
+  </nav>
+  <select id="karten" aria-label="Karte wählen" hidden></select>
+</header>
+
+<main>
+  <section id="kamera">
+    <canvas id="display" width="220" height="176" role="img"></canvas>
+    <div class="neben">
+      <h2 id="lage">Suche deine Kamera …</h2>
+      <p id="lage-text"></p>
+      <dl id="werte"></dl>
+      <p class="knoepfe"><button type="button" class="haupt" id="weiter" hidden></button> <button type="button" id="auswerfen" hidden>Karte auswerfen</button></p>
+    </div>
+  </section>
+
+  <section id="fotos" hidden>
+    <div class="zeile">
+      <h2>Fotos und Videos</h2>
+      <p class="knoepfe"><button type="button" class="haupt" id="holen"></button> <button type="button" id="ordner-bilder">Ordner öffnen</button></p>
+    </div>
+    <p class="leise" id="fotos-text"></p>
+    <progress id="fotos-lauf" hidden></progress>
+    <div id="gitter"></div>
+  </section>
+
+  <section id="update" hidden>
+    <h2>Update auf die Karte legen</h2>
+    <p>Wähle eine Datei für PixelOS, Recovery oder DOOM. Die App prüft sie und hebt die alte Version auf der Karte auf.</p>
+    <label class="ablage" id="ablage"><input type="file" id="datei" accept=".apx,.APX"><strong>Datei auswählen</strong><span>oder hierher ziehen (.APX)</span></label>
+    <div id="pruefung" aria-live="polite"></div>
+    <h3>Auf der Karte</h3>
+    <dl id="programme"></dl>
+  </section>
+
+  <section id="backups" hidden>
+    <div class="zeile">
+      <h2>Backups</h2>
+      <p class="knoepfe"><button type="button" id="ordner-backups">Ordner öffnen</button></p>
+    </div>
+    <p>Ein Backup enthält den ganzen Speicher deiner Kamera und passt nur zu ihr. Neue machst du im Rettungsmenü mit <b>Backup auf Karte</b>. Gib Backups nicht weiter.</p>
+    <h3>Auf der Karte</h3>
+    <ul id="backups-karte"></ul>
+    <h3>An diesem PC</h3>
+    <ul id="backups-pc"></ul>
+  </section>
+</main>
+
+<div id="meldung" role="status" aria-live="polite" hidden></div>
+<script src="schrift.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

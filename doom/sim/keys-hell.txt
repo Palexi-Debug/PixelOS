@@ -1,0 +1,25 @@
+# Helligkeit: alle Stufen mit dem Ausloeser durch, wieder zurueck auf 1
+60 S
+64 -
+90 S
+94 -
+120 S
+140 -
+200 P
+230 -
+236 D
+240 -
+246 S
+250 -
+256 U
+260 -
+270 S
+274 -
+290 S
+294 -
+310 S
+314 -
+330 S
+334 -
+350 S
+354 -

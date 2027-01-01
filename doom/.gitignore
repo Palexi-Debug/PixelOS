@@ -1,0 +1,8 @@
+firmware/build/
+sim/build/
+sim/orsim
+toolchain/
+toolchain-schnell/install/
+*.WAD
+*.wad
+__pycache__/

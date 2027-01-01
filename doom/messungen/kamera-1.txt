@@ -1,0 +1,77 @@
+DOOM-Messung, Build 90f1c831e3bc8314
+CHIP; Zeit; Anzahl
+nop; 541 T; 1024000
+addi; 541 T; 1024000
+slli; 541 T; 1024000
+mul; 3891 T; 1024000
+mul+nop; 2175 T; 1024000
+divu; 487 T; 128000
+lwz; 972 T; 1024000
+lwz+add; 757 T; 1024000
+lwz+nop; 647 T; 1024000
+sw; 972 T; 1024000
+sb; 972 T; 1024000
+j; 770 T; 1024000
+sf; 541 T; 1024000
+befehle 1 KB; 315 T; 524288
+befehle 2 KB; 217 T; 524288
+befehle 4 KB; 168 T; 524288
+befehle 8 KB; 149 T; 524288
+befehle 16 KB; 1311 T; 524288
+befehle 32 KB; 1307 T; 524288
+befehle 64 KB; 1306 T; 524288
+befehle 1-fach; 169 T; 512000
+befehle 2-fach; 1324 T; 512000
+befehle 3-fach; 1324 T; 512000
+befehle 4-fach; 1325 T; 512000
+befehle 5-fach; 1324 T; 512000
+befehle 6-fach; 1324 T; 512000
+befehle 7-fach; 1325 T; 512000
+befehle 8-fach; 1324 T; 512000
+lesen 1 KB alle 16; 156 T; 131072
+lesen 2 KB alle 16; 153 T; 131072
+lesen 4 KB alle 16; 151 T; 131072
+lesen 8 KB alle 16; 150 T; 131072
+lesen 16 KB alle 16; 1257 T; 131072
+lesen 32 KB alle 16; 1256 T; 131072
+lesen 64 KB alle 16; 1256 T; 131072
+lesen 128 KB alle 16; 1256 T; 131072
+lesen 128 KB alle 4; 423 T; 131072
+lesen 128 KB alle 32; 1257 T; 131072
+lesen 128 KB alle 64; 1256 T; 131072
+lesen 1-fach; 364 T; 100000
+lesen 2-fach; 376 T; 100000
+lesen 3-fach; 1193 T; 100000
+lesen 4-fach; 1196 T; 100000
+lesen 5-fach; 1196 T; 100000
+lesen 6-fach; 1198 T; 100000
+lesen 7-fach; 1197 T; 100000
+lesen 8-fach; 1198 T; 100000
+schreiben 2 KB alle 4; 121 T; 131072
+schreiben 128 KB alle 4; 594 T; 131072
+schreiben 128 KB alle 16; 1994 T; 131072
+schreiben 128 KB alle 64; 1994 T; 131072
+spalten 220x144 Byte; 679 T; 253440
+zeilen 220x144 Byte; 672 T; 253440
+memcpy 64 KB; 2571 T; 524288
+memset 64 KB; 1797 T; 524288
+displaybild; 7747 T; 20
+displaybild schnellstes; 385 T; 1
+lesen 64 KB alle 16 mit Display (20 von 20 ueberlappt); 791 T; 81920
+abfrage; 228 T; 200
+cache-schalter; 1; 101
+ORTE; Bilder; Zeit; Phasen; laengstes; Bilder je 5-ms-Stufe
+ort 0 mit Display; 30 Bilder; 30441 T; spiel 17 waende 12600 flaechen 4887 figuren 697 rest 238 leiste 11 warten 2452 abfrage 9539 laengstes 1022; 0 0 0 0 0 0 30 0 0 0 0 0
+ort 1 mit Display; 30 Bilder; 34362 T; spiel 23 waende 17249 flaechen 4108 figuren 730 rest 235 leiste 10 warten 2441 abfrage 9566 laengstes 1157; 0 0 0 0 0 0 15 15 0 0 0 0
+ort 2 mit Display; 30 Bilder; 26947 T; spiel 11 waende 9143 flaechen 4976 figuren 555 rest 240 leiste 6 warten 2435 abfrage 9581 laengstes 910; 0 0 0 0 0 30 0 0 0 0 0 0
+ort 3 mit Display; 30 Bilder; 22876 T; spiel 14 waende 9579 flaechen 839 figuren 304 rest 228 leiste 0 warten 2450 abfrage 9462 laengstes 773; 0 0 0 0 30 0 0 0 0 0 0 0
+ort 4 mit Display; 30 Bilder; 24477 T; spiel 18 waende 10275 flaechen 1581 figuren 454 rest 231 leiste 0 warten 2382 abfrage 9536 laengstes 829; 0 0 0 0 27 3 0 0 0 0 0 0
+ort 5 mit Display; 30 Bilder; 34637 T; spiel 17 waende 15932 flaechen 5785 figuren 646 rest 239 leiste 10 warten 2444 abfrage 9564 laengstes 1159; 0 0 0 0 0 0 0 30 0 0 0 0
+ort 0 ohne Display; 30 Bilder; 18695 T; spiel 25 waende 12617 flaechen 4882 figuren 702 rest 218 leiste 6 warten 1 abfrage 244 laengstes 632; 0 0 0 30 0 0 0 0 0 0 0 0
+ort 1 ohne Display; 30 Bilder; 22564 T; spiel 26 waende 17248 flaechen 4107 figuren 729 rest 228 leiste 6 warten 0 abfrage 220 laengstes 758; 0 0 0 0 30 0 0 0 0 0 0 0
+ort 2 ohne Display; 30 Bilder; 15163 T; spiel 28 waende 9151 flaechen 4977 figuren 553 rest 230 leiste 10 warten 1 abfrage 213 laengstes 517; 0 0 0 30 0 0 0 0 0 0 0 0
+ort 3 ohne Display; 30 Bilder; 11178 T; spiel 21 waende 9588 flaechen 836 figuren 305 rest 219 leiste 9 warten 2 abfrage 198 laengstes 384; 0 0 30 0 0 0 0 0 0 0 0 0
+ort 4 ohne Display; 30 Bilder; 12778 T; spiel 23 waende 10286 flaechen 1575 figuren 455 rest 218 leiste 9 warten 1 abfrage 211 laengstes 437; 0 0 30 0 0 0 0 0 0 0 0 0
+ort 5 ohne Display; 30 Bilder; 22844 T; spiel 21 waende 15928 flaechen 5786 figuren 643 rest 236 leiste 11 warten 0 abfrage 219 laengstes 764; 0 0 0 0 30 0 0 0 0 0 0 0
+ENDE DER FESTEN MESSUNG
+gespielt; 1405 Bilder; 1436857 T; spiel 17853 waende 621188 flaechen 161101 figuren 31908 rest 34832 leiste 6037 warten 112626 abfrage 451312 laengstes 1581; 0 0 0 1 323 306 323 346 79 27 0 0

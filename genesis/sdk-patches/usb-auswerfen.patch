@@ -1,0 +1,24 @@
+PixelOS-Aenderung am AppoTech-SDK (9d2445c), USB-Speicher. Anwenden: patch -p1 < diese Datei (im SDK-Ordner).
+Neu ist nur eine Abfrage: Hat der PC die Karte ausgeworfen? Damit beendet PixelOS den USB-Modus von selbst und sieht nach, ob die Desktop-App einen Auftrag hat.
+
+--- a/src/tusb/msc_disk.c
++++ b/src/tusb/msc_disk.c
+@@ -113,6 +113,7 @@
+ 
+ uint32_t apx_usb_msc_blocks_read(void) { return blocks_read; }
+ uint32_t apx_usb_msc_blocks_written(void) { return blocks_written; }
++bool apx_usb_msc_ejected(void) { return ejected; }
+ 
+ /* Called by usb_tusb.c when the MSC mode is entered. */
+ void apx_usb_msc_enter(void) {
+--- a/include/appotech/usb_msc.h
++++ b/include/appotech/usb_msc.h
+@@ -45,6 +45,8 @@
+ /* Number of times the host has read / written a block since the mode was entered (diagnostics). */
+ uint32_t apx_usb_msc_blocks_read(void);
+ uint32_t apx_usb_msc_blocks_written(void);
++/* true once the host has ejected the medium (START STOP UNIT with LoEj); false again when the mode is re-entered. */
++bool apx_usb_msc_ejected(void);
+ 
+ APX_END_DECLS
+ #endif

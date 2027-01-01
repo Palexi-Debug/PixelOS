@@ -1,0 +1,80 @@
+PixelOS-Aenderung am AppoTech-SDK (9d2445c), src/tusb. Anwenden: patch -p1 < diese Datei (im SDK-Ordner).
+Ein Programm kann bestimmen, wie die Kamera am PC heisst. Ohne Angabe bleiben die Namen des SDK.
+
+diff --git a/src/tusb/msc_disk.c b/src/tusb/msc_disk.c
+index 282d74b..5e054d6 100644
+--- a/src/tusb/msc_disk.c
++++ b/src/tusb/msc_disk.c
+@@ -14,6 +14,15 @@
+ #define RAMDISK_BLOCKS 1024u
+ #define RAMDISK_BLOCK_SIZE 512u
+ 
++/* SCSI names: 8 and 16 characters, padded with spaces */
++#ifndef APX_USB_DISK_VENDOR
++#define APX_USB_DISK_VENDOR "AppoTech"
++#endif
++#ifndef APX_USB_DISK_NAME
++#define APX_USB_DISK_NAME "JT5295 SDK Disk "
++#endif
++_Static_assert(sizeof(APX_USB_DISK_VENDOR) == 9 && sizeof(APX_USB_DISK_NAME) == 17, "SCSI inquiry names: 8 and 16 characters");
++
+ static struct apx_usb_msc_disk disk;
+ static bool use_ramdisk = true, ramdisk_ready;
+ static bool ejected, was_ready, ever_ready;
+@@ -119,8 +128,8 @@ void apx_usb_msc_enter(void) {
+ 
+ void tud_msc_inquiry_cb(uint8_t lun, uint8_t vendor_id[8], uint8_t product_id[16], uint8_t product_rev[4]) {
+   (void)lun;
+-  memcpy(vendor_id, "AppoTech", 8);
+-  memcpy(product_id, "JT5295 SDK Disk ", 16);
++  memcpy(vendor_id, APX_USB_DISK_VENDOR, 8);
++  memcpy(product_id, APX_USB_DISK_NAME, 16);
+   memcpy(product_rev, "1.00", 4);
+ }
+ 
+diff --git a/src/tusb/usb_tusb.c b/src/tusb/usb_tusb.c
+index 13dab44..f782f12 100644
+--- a/src/tusb/usb_tusb.c
++++ b/src/tusb/usb_tusb.c
+@@ -145,6 +145,17 @@ static const uint8_t camera_other_fs[] = CAMERA_CONFIG(TUSB_DESC_OTHER_SPEED_CON
+ _Static_assert(sizeof(camera_config_hs) == CAMERA_CONFIG_LENGTH, "camera configuration descriptor length");
+ #endif
+ 
++/* Names shown by the host. A program can set its own, for example in its features.mk. */
++#ifndef APX_USB_MAKER
++#define APX_USB_MAKER "AppoTech SDK"
++#endif
++#ifndef APX_USB_NAME_DEBUG
++#define APX_USB_NAME_DEBUG "JT5295 SDK Debug"
++#endif
++#ifndef APX_USB_NAME_MSC
++#define APX_USB_NAME_MSC "JT5295 SDK Mass Storage"
++#endif
++
+ struct mode_descriptors {
+   const uint8_t *device, *config_hs, *config_fs, *other_hs, *other_fs;
+   const char *product;
+@@ -165,12 +176,12 @@ extern void apx_usb_msc_enter(void);
+ #endif
+ 
+ static const struct mode_descriptors modes[] = {
+-  [APX_USB_MODE_DEBUG] = { debug_device, debug_config_hs, debug_config_fs, debug_other_hs, debug_other_fs, "JT5295 SDK Debug" },
++  [APX_USB_MODE_DEBUG] = { debug_device, debug_config_hs, debug_config_fs, debug_other_hs, debug_other_fs, APX_USB_NAME_DEBUG },
+ #if CFG_TUD_VIDEO
+   [APX_USB_MODE_CAMERA] = { camera_device, camera_config_hs, camera_config_fs, camera_other_hs, camera_other_fs, "JT5295 SDK Camera" },
+ #endif
+ #if CFG_TUD_MSC
+-  [APX_USB_MODE_MSC] = { msc_device, msc_config_hs, msc_config_fs, msc_other_hs, msc_other_fs, "JT5295 SDK Mass Storage" },
++  [APX_USB_MODE_MSC] = { msc_device, msc_config_hs, msc_config_fs, msc_other_hs, msc_other_fs, APX_USB_NAME_MSC },
+ #endif
+ };
+ #define MODE_COUNT (sizeof(modes) / sizeof(modes[0]))
+@@ -199,7 +210,7 @@ uint16_t const *tud_descriptor_string_cb(uint8_t index, uint16_t langid) {
+     string[0] = (uint16_t)(TUSB_DESC_STRING << 8 | 4);
+     return string;
+   }
+-  text = index == 1 ? "AppoTech SDK" : index == 2 ? modes[current_mode].product : index == 3 ? (APX_CAMERA_COUNT > 1 ? "JT5295 Rear Camera" : "JT5295 Camera") : index == 4 && APX_CAMERA_COUNT > 1 ? "JT5295 Front Camera" : NULL;
++  text = index == 1 ? APX_USB_MAKER : index == 2 ? modes[current_mode].product : index == 3 ? (APX_CAMERA_COUNT > 1 ? "JT5295 Rear Camera" : "JT5295 Camera") : index == 4 && APX_CAMERA_COUNT > 1 ? "JT5295 Front Camera" : NULL;
+   if (!text) return NULL;
+   const size_t n = strlen(text);
+   for (size_t i = 0; i < n; ++i) string[1 + i] = (uint8_t)text[i];

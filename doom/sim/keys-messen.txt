@@ -1,0 +1,7 @@
+# Messversion: Menue bis ins Level, danach laeuft die feste Messung allein
+150 S
+154 -
+190 S
+194 -
+230 S
+250 -

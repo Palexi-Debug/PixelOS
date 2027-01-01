@@ -1,0 +1,53 @@
+# App fuer den Mac bauen und testen. Nur von Hand (Actions, "Mac-App", "Run workflow"): Mac-Minuten zaehlen bei GitHub zehnfach.
+name: Mac-App
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bauen:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '11.0'
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            desktop/target
+          key: ${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('desktop/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-${{ runner.arch }}-
+      - run: rustup update stable --no-self-update && rustup default stable
+      - run: cargo test --locked
+      - name: Schreiben und Auswerfen mit einer nachgemachten FAT-Karte
+        run: |
+          hdiutil create -size 64m -fs "MS-DOS FAT32" -volname PIXITEST -layout MBRSPUD "$RUNNER_TEMP/karte.dmg"
+          hdiutil attach "$RUNNER_TEMP/karte.dmg"
+          PIXELOS_TEST_MAC=/Volumes/PIXITEST cargo test --locked mac_antwortet -- --nocapture
+      - run: cargo build --release --locked
+      - name: Paket bauen
+        run: |
+          mkdir fertig
+          mac/paket.sh target/release/pixelos-desktop fertig
+          lipo -archs "fertig/PixelOS Companion.app/Contents/MacOS/pixelos-companion"
+          ditto -c -k --keepParent "fertig/PixelOS Companion.app" PixelOS-Companion-Mac.zip
+      - name: Fenster wirklich oeffnen und ein Bild davon machen
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          mkdir -p demo/KARTEN/PIXI/PHOTO demo/KARTEN/PIXI/VIDEO demo/PC
+          cargo build --locked
+          PIXELOS_DEMO=$PWD/demo PIXELOS_TEST="4 bild $PWD/demo/bild.png;6 ende" target/debug/pixelos-desktop
+          test -s demo/bild.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PixelOS-Companion-Mac
+          path: |
+            desktop/PixelOS-Companion-Mac.zip
+            desktop/demo/bild.png
+          retention-days: 30

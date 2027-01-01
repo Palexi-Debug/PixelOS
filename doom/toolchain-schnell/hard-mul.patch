@@ -1,0 +1,50 @@
+--- doom/toolchain-schnell/or1k.cc.orig	2026-12-31 12:48:47.155255945 +0100
++++ compilers/gcc/gcc/config/or1k/or1k.cc	2026-12-31 12:48:47.155589670 +0100
+@@ -100,7 +100,13 @@
+   init_machine_status = or1k_init_machine_status;
+   if (TARGET_APPOTECH)
+     {
+-      target_flags |= MASK_LITTLE_ENDIAN | MASK_SOFT_MUL | MASK_SOFT_DIV;
++      target_flags |= MASK_LITTLE_ENDIAN;
++      /* Software multiply/divide stay the default, but an explicit -mhard-mul / -mhard-div now wins: the stock JT5295
++	 firmware uses l.mul, l.div and l.divu itself.  */
++      if (!(target_flags_explicit & MASK_SOFT_MUL))
++	target_flags |= MASK_SOFT_MUL;
++      if (!(target_flags_explicit & MASK_SOFT_DIV))
++	target_flags |= MASK_SOFT_DIV;
+       target_flags &= ~MASK_HARD_FLOAT;
+       flag_delayed_branch = 0;
+       if (flag_pic)
+diff --git a/tmp/claude-1000/s/942597350877/scratchpad/or1k.md.orig b/gcc/config/or1k/or1k.md
+index 44a29da1f..ff48ecea8 100644
+--- a/tmp/claude-1000/s/942597350877/scratchpad/or1k.md.orig
++++ b/gcc/config/or1k/or1k.md
+@@ -63,7 +63,7 @@
+   "alu,st,ld,control,multi,fpu"
+   (const_string "alu"))
+ 
+-(define_attr "insn_support" "class1,sext,sfimm,shftimm,ror,rori" (const_string "class1"))
++(define_attr "insn_support" "class1,sext,sfimm,shftimm,ror,rori,muli" (const_string "class1"))
+ 
+ (define_attr "enabled" ""
+   (cond [(eq_attr "insn_support" "class1") (const_int 1)
+@@ -71,6 +71,9 @@
+ 	      (ne (symbol_ref "TARGET_SEXT") (const_int 0))) (const_int 1)
+ 	 (and (eq_attr "insn_support" "sfimm")
+ 	      (ne (symbol_ref "TARGET_SFIMM") (const_int 0))) (const_int 1)
++	 ;; The stock JT5295 firmware never uses l.muli, so the constant goes to a register there.
++	 (and (eq_attr "insn_support" "muli")
++	      (eq (symbol_ref "TARGET_APPOTECH") (const_int 0))) (const_int 1)
+ 	 (and (eq_attr "insn_support" "shftimm")
+ 	      (ne (symbol_ref "TARGET_SHFTIMM") (const_int 0))) (const_int 1)
+ 	 (and (eq_attr "insn_support" "ror")
+@@ -137,7 +140,8 @@
+   "!TARGET_SOFT_MUL"
+   "@
+   l.mul\t%0, %1, %2
+-  l.muli\t%0, %1, %2")
++  l.muli\t%0, %1, %2"
++  [(set_attr "insn_support" "*,muli")])
+ 
+ (define_insn "divsi3"
+   [(set (match_operand:SI 0 "register_operand" "=r")

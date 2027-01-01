@@ -1,0 +1,16 @@
+# Oberflaeche und Spielregeln bei jedem Push am PC pruefen. Kein Hardwaretest.
+name: PC-Test
+on: [push]
+permissions:
+  contents: read
+jobs:
+  host-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p bilder
+          gcc -std=c11 -Wall -Wextra -Werror -O1 -g -fsanitize=address,undefined tests/host_test.c -o host_test
+          ./host_test bilder
+        working-directory: genesis

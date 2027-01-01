@@ -1,0 +1,11 @@
+# Level waehlen: 2x RECHTS = Level 3, starten
+60 S
+64 -
+90 S
+94 -
+120 R
+124 -
+134 R
+138 -
+150 S
+154 -

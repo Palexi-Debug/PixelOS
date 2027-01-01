@@ -1,0 +1,11 @@
+# Tuer: Figur wird mit -poke davor gesetzt, dann vorwaerts und benutzen
+60 S
+64 -
+90 S
+94 -
+120 S
+140 -
+262 U
+268 -
+276 P
+282 -

@@ -1,0 +1,14 @@
+# Zu PixelOS: aus dem Spiel ueber das Menue
+60 S
+64 -
+90 S
+94 -
+120 S
+140 -
+200 U
+240 P
+290 -
+300 U
+304 -
+320 S
+324 -
