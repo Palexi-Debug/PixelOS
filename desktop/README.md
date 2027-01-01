@@ -58,7 +58,7 @@ Ausprobieren ohne Kamera: `tests/kamera_nachbau.py`. Dahinter läuft das echte F
 ## Regeln
 
 - Auf der Karte wird nichts gelöscht. Geschrieben wird in eine Hilfsdatei, die wird zurückgelesen, verglichen und erst dann umbenannt.
-- Die App braucht kein Internet und schickt nichts weg.
+- Die App geht nur zu GitHub, um nach Updates zu sehen (abschaltbar unter Optionen). Sie schickt nichts von dir oder der Kamera weg und läuft auch ohne Internet.
 - Ein Backup passt nur zu der Kamera, von der es kommt. Nicht weitergeben.
 
 ## Was noch fehlt

@@ -15,6 +15,8 @@ pub enum Auftrag {
     Holen(Vec<PathBuf>),
     /// Noch einmal nachsehen, ob neben der App neue Dateien liegen
     Suchen,
+    /// GitHub hat geantwortet. Wahr: Der Nutzer hat selbst gesucht
+    Online(Erg<(String, bool)>, bool),
     Pruefen(PathBuf),
     Installieren(PathBuf, Vec<u8>),
     Sichern(Vec<PathBuf>),
@@ -67,10 +69,12 @@ pub enum Meldung {
     /// Kamera war kurz weg und gleich wieder da
     Wackelt,
     /// Neuestes PixelOS, das neben der App liegt
-    Liegt(Apx, Vec<u8>),
+    /// und ob es der offizielle Bau von GitHub ist
+    Liegt(Apx, Vec<u8>, bool),
     /// Was in welcher Version neu ist
     Neues(Vec<crate::neues::Ausgabe>),
     Gesucht,
+    Online(Erg<(String, bool)>, bool),
 }
 
 pub struct Helfer {
@@ -94,6 +98,11 @@ impl Helfer {
     }
     pub fn tu(&self, a: Auftrag) {
         let _ = self.auftrag.send(a);
+    }
+    /// Schaut bei GitHub nach. Eigener Faden: Langsames Internet hält die Kamera nicht auf.
+    pub fn online(&self, selbst: bool) {
+        let auftrag = self.auftrag.clone();
+        std::thread::spawn(move || auftrag.send(Auftrag::Online(crate::github::holen(), selbst)));
     }
 }
 
@@ -232,9 +241,10 @@ fn arbeiten(hier: &Receiver<Auftrag>, sag: &dyn Fn(Meldung) -> bool, mut ziel: O
     let mut wackel = Wackel::default();
     let neben: Vec<PathBuf> = crate::optionen::neben();
     let suchen = || {
-        sag(Meldung::Neues(crate::neues::laden(&neben)));
+        sag(Meldung::Neues(crate::neues::laden(&neben.iter().rev().cloned().collect::<Vec<_>>())));
         for (a, d) in pruefen::Art::ALLE.into_iter().filter_map(|art| neuestes(&neben, art)) {
-            sag(Meldung::Liegt(a, d));
+            let amtlich = crate::github::von_dort(a.art, &d);
+            sag(Meldung::Liegt(a, d, amtlich));
         }
     };
     suchen();
@@ -374,6 +384,12 @@ fn arbeiten(hier: &Receiver<Auftrag>, sag: &dyn Fn(Meldung) -> bool, mut ziel: O
             Auftrag::Suchen => {
                 suchen();
                 sag(Meldung::Gesucht);
+            }
+            Auftrag::Online(erg, selbst) => {
+                if selbst || matches!(erg, Ok((_, true))) {
+                    suchen();
+                }
+                sag(Meldung::Online(erg, selbst));
             }
             Auftrag::Auswerfen(p) => {
                 // Ist es unsere Kamera, soll sie es auch wissen. Merkt sie es nicht, ist die Karte trotzdem sicher zu.

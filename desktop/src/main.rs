@@ -8,6 +8,7 @@ mod fenster;
 mod figur;
 mod flash;
 mod flashseite;
+mod github;
 mod karte;
 mod leitung;
 #[cfg(any(target_os = "macos", test))]

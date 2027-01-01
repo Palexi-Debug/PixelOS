@@ -13,12 +13,14 @@ pub struct Optionen {
     pub lebhaft: bool,
     /// Anleitung nach dem Kopieren eines Updates von selbst zeigen
     pub anleitung: bool,
+    /// Beim Start bei GitHub nach Updates sehen
+    pub online: bool,
     pub kachel: f32,
 }
 
 impl Default for Optionen {
     fn default() -> Self {
-        Optionen { bilder: None, backups: None, gleich_holen: false, lebhaft: true, anleitung: true, kachel: 168.0 }
+        Optionen { bilder: None, backups: None, gleich_holen: false, lebhaft: true, anleitung: true, online: true, kachel: 168.0 }
     }
 }
 
@@ -32,7 +34,7 @@ pub fn ordner() -> Option<PathBuf> {
 }
 /// Hier sucht die App nach Updates, Flash-Paketen und NEUES.txt: neben sich und in ihrem eigenen Ordner
 pub fn neben() -> Vec<PathBuf> {
-    std::env::current_exe().ok().and_then(|p| daneben(&p)).into_iter().chain(ordner()).collect()
+    std::env::current_exe().ok().and_then(|p| daneben(&p)).into_iter().chain(ordner()).chain(crate::github::ordner()).collect()
 }
 /// Am Mac steckt das Programm in „PixelOS Companion.app/Contents/MacOS“. Daneben heißt dort: neben dem .app.
 fn daneben(programm: &Path) -> Option<PathBuf> {
@@ -58,6 +60,7 @@ impl Optionen {
                 "gleich_holen" => o.gleich_holen = w == "ja",
                 "lebhaft" => o.lebhaft = w != "nein",
                 "anleitung" => o.anleitung = w != "nein",
+                "online" => o.online = w != "nein",
                 "kachel" => o.kachel = w.parse().ok().filter(|k| (110.0..=360.0).contains(k)).unwrap_or(o.kachel),
                 _ => {}
             }
@@ -68,7 +71,7 @@ impl Optionen {
     fn text(&self) -> String {
         let p = |p: &Option<PathBuf>| p.as_ref().map(|p| p.display().to_string()).unwrap_or_default();
         let ja = |b| if b { "ja" } else { "nein" };
-        format!("bilder={}\nbackups={}\ngleich_holen={}\nlebhaft={}\nanleitung={}\nkachel={}\n", p(&self.bilder), p(&self.backups), ja(self.gleich_holen), ja(self.lebhaft), ja(self.anleitung), self.kachel.round())
+        format!("bilder={}\nbackups={}\ngleich_holen={}\nlebhaft={}\nanleitung={}\nonline={}\nkachel={}\n", p(&self.bilder), p(&self.backups), ja(self.gleich_holen), ja(self.lebhaft), ja(self.anleitung), ja(self.online), self.kachel.round())
     }
 
     pub fn sichern(&self) -> Result<(), String> {
@@ -100,7 +103,7 @@ mod tests {
 
     #[test]
     fn hin_und_zurueck() {
-        let o = Optionen { bilder: Some("/a b/PixelOS".into()), backups: None, gleich_holen: true, lebhaft: false, anleitung: false, kachel: 200.0 };
+        let o = Optionen { bilder: Some("/a b/PixelOS".into()), backups: None, gleich_holen: true, lebhaft: false, anleitung: false, online: false, kachel: 200.0 };
         assert_eq!(Optionen::lesen(&o.text()), o);
         assert_eq!(Optionen::lesen("kaputt\nkachel=99999\nlebhaft=\n=\n"), Optionen::default());
         assert_eq!(eigener(Path::new("/x"), "PixelOS"), Path::new("/x/PixelOS"));

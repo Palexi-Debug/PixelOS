@@ -86,6 +86,10 @@ pub struct App {
     flash: Flashseite,
     /// PixelOS neben der App
     update: [Option<(Apx, Vec<u8>)>; 3],
+    /// Davon der offizielle Bau von GitHub
+    amtlich: [bool; 3],
+    /// Der Nutzer wartet auf die Antwort von GitHub
+    fragt: bool,
     neues: Vec<Ausgabe>,
     /// Was gerade aktualisiert werden soll
     art: Art,
@@ -187,6 +191,8 @@ impl App {
             anleitung: None,
             flash: Flashseite::neu(),
             update: [None, None, None],
+            amtlich: [false; 3],
+            fragt: false,
             neues: crate::neues::laden(&[]),
             art: Art::PixelOs,
             wackelt: None,
@@ -197,6 +203,10 @@ impl App {
         };
         app.welt.lebhaft = app.opt.lebhaft;
         app.uhr();
+        // Bei Versuchen ohne Kamera nur auf Knopfdruck
+        if app.opt.online && std::env::var_os("PIXELOS_DEMO").is_none() {
+            app.helfer.online(false);
+        }
         app
     }
 
@@ -230,12 +240,23 @@ impl App {
                     self.sag("Die Kamera war kurz weg. Wackelt das Kabel? Leg es ruhig hin oder nimm ein anderes.", false);
                 }
                 Meldung::Neues(l) => self.neues = l,
-                Meldung::Liegt(a, d) => {
+                Meldung::Liegt(a, d, amtlich) => {
                     let art = a.art as usize;
+                    self.amtlich[art] = amtlich;
                     self.update[art] = Some((a, d));
                     self.vorschlagen();
                 }
-                Meldung::Gesucht => {
+                Meldung::Online(Ok((_, false)), false) | Meldung::Online(Err(_), false) => {}
+                Meldung::Online(Ok((v, _)), false) => {
+                    let text = format!("PixelOS {} von GitHub geholt. Auf der Seite Update siehst du, ob etwas neu ist.", v.trim_start_matches('v'));
+                    self.sag(text, true);
+                }
+                m @ (Meldung::Gesucht | Meldung::Online(_, true)) => {
+                    self.fragt = false;
+                    let online = match m {
+                        Meldung::Online(e, _) => e.map(|_| ()),
+                        _ => Ok(()),
+                    };
                     if !matches!(self.datei, Datei::Gut(..)) {
                         self.datei = Datei::Keine;
                     }
@@ -251,10 +272,12 @@ impl App {
                     }
                     self.vorschlagen();
                     let namen: Vec<String> = neu.iter().filter_map(|a| self.bereit(*a)).map(|u| format!("{} {}", u.0.art.name(), u.0.version)).collect();
-                    if self.stand.karte.is_none() {
+                    if let Err(e) = online {
+                        self.sag(e, false);
+                    } else if self.stand.karte.is_none() {
                         self.sag("Steck zuerst die Karte ein, dann sieht die App, was neu ist.", false);
                     } else if namen.is_empty() {
-                        self.sag("Nichts Neues im Ordner der App.", true);
+                        self.sag("Alles aktuell.", true);
                     } else {
                         self.sag(format!("Gefunden: {}", namen.join(", ")), true);
                     }
@@ -442,7 +465,12 @@ impl App {
     fn bereit(&self, art: Art) -> Option<&(Apx, Vec<u8>)> {
         let (k, u) = (self.stand.karte.as_ref()?, self.update[art as usize].as_ref()?);
         let da = k.programme[art as usize].as_ref();
-        (!matches!(da, Some(Ok(_))) || karte::vergleich(da, &u.0) == Vergleich::Neuer).then_some(u)
+        (!matches!(da, Some(Ok(_))) || match karte::vergleich(da, &u.0) {
+            Vergleich::Neuer => true,
+            // Gleiche Nummer, anderer Bau: Es gilt der von GitHub
+            Vergleich::Unklar => self.amtlich[art as usize] && !u.0.version.is_empty() && matches!(da, Some(Ok(a)) if a.version == u.0.version),
+            _ => false,
+        }).then_some(u)
     }
 
     /// Spielt die Kamera dieses Update selbst ein? Dann liegt es heil auf ihrer Karte, und ihr PixelOS kennt den Auftrag.
@@ -875,6 +903,7 @@ impl App {
             kann = v != Vergleich::Gleich && self.stand.karte.is_some() && !unlesbar;
             match v {
                 Vergleich::Gleich => zeilen.push(("Genau diese Version liegt schon auf der Karte".into(), GELB)),
+                Vergleich::Unklar if self.amtlich[art as usize] && a.version == alt => zeilen.push(("Gleiche Nummer, aber der neuere Bau von GitHub".into(), TEXT)),
                 Vergleich::Aelter => zeilen.push(("Achtung: Auf der Karte liegt eine neuere".into(), GELB)),
                 _ => {}
             }
@@ -1316,10 +1345,11 @@ impl App {
             self.anleitung = Some(Anleitung::neu(ui.ctx(), self.art, 0));
         }
         let sb = knopf_breite(ui, "Nach Updates suchen");
-        if knopf(ui, Rect::from_min_size(pos2(f.right() - kb - 12.0 - sb, f.top()), vec2(sb, 36.0)), "Nach Updates suchen", false, self.laeuft.is_none()) {
-            self.helfer.tu(Auftrag::Suchen);
+        if knopf(ui, Rect::from_min_size(pos2(f.right() - kb - 12.0 - sb, f.top()), vec2(sb, 36.0)), if self.fragt { "Frage GitHub …" } else { "Nach Updates suchen" }, false, self.laeuft.is_none() && !self.fragt) {
+            self.fragt = true;
+            self.helfer.online(true);
         }
-        absatz(&p, f.min + vec2(0.0, 38.0), "Die App sucht neue Versionen in ihrem eigenen Ordner. Du kannst auch eine Datei ins Fenster ziehen. Jede wird zuerst geprüft.", 15.0, LEISE, f.width());
+        absatz(&p, f.min + vec2(0.0, 38.0), "Die App holt neue Versionen von GitHub. Du kannst auch eine Datei ins Fenster ziehen. Jede wird zuerst geprüft.", 15.0, LEISE, f.width());
         let kasten = Rect::from_min_size(f.min + vec2(0.0, 84.0), vec2(f.width(), 276.0));
         p.rect_filled(kasten, 0.0, rgb(17, 23, 29));
         self.feld_update(ui, Rect::from_min_size(kasten.min + vec2(24.0, 24.0), vec2(kasten.width() - 48.0, 250.0)));
@@ -1507,6 +1537,15 @@ impl App {
             self.opt.anleitung = !self.opt.anleitung;
             self.merken();
         }
+        y += 68.0;
+        linie(y - 6.0);
+        if schalter(ui, z(y), "Updates von GitHub holen", "Beim Start. Auf die Kamera kommen sie erst mit deinem Klick", self.opt.online) {
+            self.opt.online = !self.opt.online;
+            self.merken();
+            if self.opt.online {
+                self.helfer.online(false);
+            }
+        }
 
         // Version
         let k = Rect::from_min_size(pos2(f.right() - rechts_b, f.top()), vec2(rechts_b, 520.0f32.min(f.height() - 20.0)));
@@ -1675,6 +1714,7 @@ impl App {
             }
             "backup" => self.backup_machen(),
             "suchen" => self.helfer.tu(Auftrag::Suchen),
+            "online" => self.helfer.online(true),
             "anleitung" => self.anleitung = Some(Anleitung::neu(ctx, self.art, wert.parse().unwrap_or(0))),
             "aktualisiert" => {
                 if let Some(a) = &mut self.anleitung {
