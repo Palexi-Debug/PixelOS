@@ -3,7 +3,7 @@
 **Ein eigenes kleines Betriebssystem für eine 10-Euro-Kinderkamera.**
 Mit Kamera, Galerie, Spielen, einem Rettungssystem, das man nicht so leicht kaputt bekommt, und DOOM.
 
-![PixelOS: Menü, Galerie, Spiele, Snake, Optionen und Display](docs/bilder/pixelos.png)
+![PixelOS 1.1: Menü, Galerie, Foto, Snake, Memory, Optionen, Batterie, USB-Modus und Über PixelOS](docs/bilder/pixelos.png)
 
 | | |
 |---|---|
