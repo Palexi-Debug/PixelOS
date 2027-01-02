@@ -47,6 +47,11 @@ enum Datei {
     Liegt(Apx, Option<String>),
 }
 
+/// Aus welchem Stand GitHub dieses Programm gebaut hat. So sieht man bei Fragen gleich, welches wirklich läuft.
+pub fn bau() -> String {
+    option_env!("GITHUB_SHA").and_then(|s| s.get(..7)).map_or("selbst gebaut".into(), |s| format!("Bau {s}"))
+}
+
 pub struct App {
     helfer: Helfer,
     lader: Lader,
@@ -83,6 +88,8 @@ pub struct App {
     /// So viel von Karte oder Backups ist gelesen
     gelesen: Option<f32>,
     anleitung: Option<Anleitung>,
+    /// Die Lizenzen sind aufgeklappt
+    lizenzen: bool,
     flash: Flashseite,
     /// PixelOS neben der App
     update: [Option<(Apx, Vec<u8>)>; 3],
@@ -189,6 +196,7 @@ impl App {
             kommt: None,
             gelesen: None,
             anleitung: None,
+            lizenzen: false,
             flash: Flashseite::neu(),
             update: [None, None, None],
             amtlich: [false; 3],
@@ -1555,6 +1563,7 @@ impl App {
         pixel(&p, pos2(x, y), "PixelOS", 4.0, GRUEN);
         y += 42.0;
         p.text(pos2(x, y), Align2::LEFT_TOP, concat!("Companion ", env!("CARGO_PKG_VERSION")), fett(18.0), TEXT);
+        rechts(&p, pos2(x + w, y + 3.0), bau(), norm(14.0), LEISE);
         y += 40.0;
         let auf = |a: Art| match self.stand.karte.as_ref().map(|k| &k.programme[a as usize]) {
             None => ("keine Karte".to_string(), LEISE),
@@ -1581,6 +1590,8 @@ impl App {
             y += 24.0;
             y += absatz(&p, pos2(x, y), text, 14.0, LEISE, w);
         }
+        let lb = knopf_breite(ui, "Lizenzen");
+        self.lizenzen |= knopf(ui, Rect::from_min_size(pos2(x, y + 14.0), vec2(lb, 32.0)), "Lizenzen", false, true);
     }
 
     fn meldung_zeigen(&mut self, ui: &Ui, r: Rect) {
@@ -1645,6 +1656,9 @@ impl eframe::App for App {
             }
             _ => {}
         }
+        if self.lizenzen && crate::lizenzen::zeigen(&ctx) {
+            self.lizenzen = false;
+        }
         #[cfg(debug_assertions)]
         self.vorfuehren(&ctx);
     }
@@ -1686,6 +1700,7 @@ impl App {
         NAECHSTER.store(i + 1, std::sync::atomic::Ordering::Relaxed);
         let (was, wert) = b.split_once(' ').unwrap_or((b, ""));
         match was {
+            "lizenzen" => self.lizenzen = true,
             "seite" => self.seite = wert.parse().unwrap_or(0),
             "holen" => self.holen(self.neue().map(|a| a.ort().into()).collect()),
             "wahl" => self.wahl = self.neue().take(wert.parse().unwrap_or(1)).map(|a| a.ort().into()).collect(),

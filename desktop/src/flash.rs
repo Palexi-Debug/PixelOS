@@ -427,7 +427,7 @@ fn ablauf(l: &mut dyn Leitung, ziel: &Ziel, paket: &Paket, backups: &Path, offen
         }
         _ => None,
     };
-    merke(&format!("App {}, Paket {}, los", env!("CARGO_PKG_VERSION"), paket.version));
+    merke(&format!("App {} ({}), Paket {}, los", env!("CARGO_PKG_VERSION"), crate::ui::bau(), paket.version));
     let alt = lauf.lesen()?;
     merke("Zweimal gelesen, beide gleich");
     let was = inhalt(&alt);

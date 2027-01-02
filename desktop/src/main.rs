@@ -11,6 +11,7 @@ mod flashseite;
 mod github;
 mod karte;
 mod leitung;
+mod lizenzen;
 #[cfg(any(target_os = "macos", test))]
 mod mac;
 mod neues;
