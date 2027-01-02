@@ -208,6 +208,10 @@ test('akku-messung-kabel', FULL, {}, akku + ['log PX messung start', 'log datei=
 test('abspann-gleichmaessig', FULL, {}, options + ['taste HOCH', 'warte 300', 'taste OK', 'warte 4000'] + [x for i in range(300) for x in ('warte 10', 'bild t%03d' % i)] + ['nicht SIM: '])
 # Nach dem Start geht mit Kabel von selbst die USB-Seite auf. Beendet landet man in den Optionen (Seite 3): So faellt auf, wenn USB gar nicht lief.
 usb = ['an', 'log SIM: PixelOS startet', 'warte 12000', 'taste RUNTER', 'warte 600', 'taste OK', 'warte 1500', 'bild usb-an']
+USBSEITE = 8  # PX_USB in app.h
+# Windows richtet die Kamera ohne Treiber nicht fertig ein, ein Ladegeraet spricht gar nicht mit ihr
+test('usb-fragt-unter-windows', FULL, {}, ['gegenstelle windows', 'kabel 0', 'an', 'log SIM: PixelOS startet', 'warte 12000', 'nicht seite=%d ' % USBSEITE, 'kabel 1', 'log PX ui seite=%d ' % USBSEITE, 'warte 600', 'bild frage', 'taste LINKS', 'log PX ui seite=3 ', 'warte 5000', 'nicht seite=%d ' % USBSEITE, 'kabel 0', 'warte 2000', 'kabel 1', 'log PX ui seite=%d ' % USBSEITE])
+test('usb-fragt-nicht-am-ladegeraet', FULL, {}, ['gegenstelle ladegeraet', 'kabel 0', 'an', 'log SIM: PixelOS startet', 'warte 12000', 'kabel 1', 'warte 8000', 'bild am-ladegeraet', 'nicht seite=%d ' % USBSEITE, 'nicht SIM: '])
 test('usb-schreiben-fragt', FULL, {}, usb + ['taste LINKS', 'warte 600', 'bild frage', 'taste RUNTER', 'warte 600', 'bild nein', 'power 3500', 'warte 800', 'bild lange-gehalten', 'nicht SIM: ', 'nicht seite=3 ', 'taste OK', 'log PX ui seite=3 ', 'bild beendet', 'nicht SIM: '])
 test('usb-schreiben-ausschalten', FULL, {}, usb + ['power 200', 'warte 600', 'bild frage', 'nicht seite=3 ', 'power 3500', 'warte 1500', 'bild aus'])
 # Anleitung: frisch geflasht von selbst (mit Kabel fragt USB erst danach), danach nie wieder; vorher ausgeschaltet kommt sie noch einmal.

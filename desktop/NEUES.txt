@@ -1,6 +1,8 @@
 # Was ist neu? Die App zeigt das auf der Seite Update.
 # "= Programm Version | Datum" beginnt eine Ausgabe, jede Zeile mit "-" ist ein Punkt. Liegt eine NEUES.txt neben der App, zählt diese mit.
 
+= PixelOS 1.1.1 | 02.01.2027
+- Die Kamera fragt jetzt auch an Windows-PCs von selbst nach dem USB-Modus
 = PixelOS 1.1 | 01.01.2027
 - Kamera und App arbeiten zusammen: Update, Backup und Rettungsmenü per Knopf (Beta)
 - Claude im neuen Stil mit Laptop

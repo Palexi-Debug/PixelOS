@@ -23,7 +23,7 @@ static void px_run_usb(void) {
     if (!info.external_power) {
         asked = 0;
         if (app.usb_on) { app.page = PX_MENU; app.confirm = 0; dirty = 1; } /* Kabel gezogen */
-    } else if (!asked && !app.backup && apx_usb_configured() && app.page != PX_BOOT && app.page != PX_TOUR && !app.recording && !app.confirm) {
+    } else if (!asked && !app.backup && px_pc_there() && app.page != PX_BOOT && app.page != PX_TOUR && !app.recording && !app.confirm) {
         asked = 1;
         app.page = PX_USB;
         app.usb_write = app.usb_request = back;

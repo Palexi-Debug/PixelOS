@@ -538,3 +538,9 @@
 - Im Abspann und in der App steht jetzt Palexi-Debug. Sonst ist die Kamera-Fassung wie vorher (Build 3621176d7d16a442).
 - Hardware (Rueckmeldung Palexi-Debug): Companion unter Windows mit allem, auch Flashen: zurueck auf die Original-Firmware und wieder PixelOS. Am Mac Starten, Erkennen, Fotos, Auswerfen und Backup.
 - Der neue Build mit dem geaenderten Abspann lief nur am PC, nicht an der Kamera.
+
+# 1.1.1 - USB-Frage auch unter Windows
+- Gemeldet: Am Windows-PC geht die Kamera nicht von selbst auf die USB-Seite. Vermutete Ursache: Windows richtet ein Geraet ohne Treiber nicht fertig ein, und die Kamera wartete genau darauf.
+- Jetzt reicht es, dass ein PC die Kamera eine Sekunde lang anspricht. Ein Ladegeraet tut das nie.
+- kern_sim kennt dafuer "gegenstelle windows" und "gegenstelle ladegeraet", neu die Ablaeufe `usb-fragt-unter-windows` und `usb-fragt-nicht-am-ladegeraet`.
+- Bestanden (echte Kamera): von Palexi-Debug getestet, „ok geht“ (02.01.2027). Das Rettungsmenue gibt die Karte unter Windows weiter nicht von selbst her (Recovery unveraendert).

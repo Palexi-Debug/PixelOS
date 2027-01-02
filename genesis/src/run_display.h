@@ -2,6 +2,18 @@
 #ifndef PX_RUN_DISPLAY_H
 #define PX_RUN_DISPLAY_H
 
+/* Steckt ein PC dran? Linux und Mac richten jedes Geraet fertig ein (configured). Windows laesst das weg, wenn es keinen Treiber kennt,
+ * und den braucht erst der USB-Modus. Angesprochen hat es die Kamera da aber schon, ein Ladegeraet tut das nie. */
+_Bool tud_connected(void);
+static __attribute__((noinline)) int px_usb_spoken(void) { return tud_connected(); }
+static int px_pc_there(void) {
+    static uint32_t since;
+    if (apx_usb_configured()) return 1;
+    if (!px_usb_spoken()) { since = 0; return 0; }
+    if (!since) since = apx_ticks() | 1u;
+    return (int32_t)(apx_ticks() - since) > (int32_t)TICKS_PER_SECOND; /* das Anmelden erst zu Ende bringen lassen */
+}
+
 /* Display und Uebertragung bedienen; Licht an, sobald das erste Bild steht. */
 static void px_run_display(void) {
     apx_debug_poll();
@@ -28,7 +40,7 @@ static void px_run_draw(void) {
         struct apx_clock_info clock;
         apx_clock_get_info(&clock);
         info.cpu_hz = clock.cpu_hz_estimate;
-        info.usb_connected = apx_usb_configured();
+        info.usb_connected = px_pc_there();
         info.usb_high_speed = apx_usb_high_speed();
         uint32_t t = apx_ticks();
         px_app_render(&app, &info, frame);

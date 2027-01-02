@@ -6,8 +6,8 @@
 #include "memo.h"
 #include "date.h"
 
-#define PX_VERSION "1.1"
-#define PX_VERSION_CODE 114 /* gemerkt: nach einem Update freut sich Claude */
+#define PX_VERSION "1.1.1"
+#define PX_VERSION_CODE 115 /* gemerkt: nach einem Update freut sich Claude */
 #define PX_CODENAME "FOUNDATION"
 
 enum px_key { PX_UP = 1, PX_DOWN, PX_LEFT, PX_RIGHT, PX_OK, PX_HOME };

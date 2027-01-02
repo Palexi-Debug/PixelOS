@@ -4,7 +4,7 @@
  * Zeiten, Interrupts, Kamera und USB-Uebertragung stimmen nicht.
  * Bricht ab, sobald etwas ausserhalb der erlaubten Flash-Bereiche geschrieben wird.
  * Aufruf: kern_sim FLASH.bin KARTE.img ABLAUF.txt BILDORDNER NAME=PROGRAMM.elf ...
- * Ablauf: warte MS | taste NAME | power [MS] | log TEXT | bild NAME | schnitt N | kartenschnitt N | aus | an | kabel 0/1 | karte 0/1 | auswerfen | geschrieben N (so viele Bloecke hat der PC geschrieben) | uhr SEKUNDEN (seit 2000) | pc BEFEHL ($K = Karte) | absturz | gleich ADRESSE DATEI | sichern DATEI | nicht TEXT */
+ * Ablauf: warte MS | taste NAME | power [MS] | log TEXT | bild NAME | schnitt N | kartenschnitt N | aus | an | kabel 0/1 | gegenstelle ladegeraet/windows/linux | karte 0/1 | auswerfen | geschrieben N (so viele Bloecke hat der PC geschrieben) | uhr SEKUNDEN (seit 2000) | pc BEFEHL ($K = Karte) | absturz | gleich ADRESSE DATEI | sichern DATEI | nicht TEXT */
 #include <elf.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -18,7 +18,7 @@
 #define CORE_END 0x0ac000u
 static uint8_t mem[SIZE], sram[0x8000], flash[FLASH], first[FLASH];
 static uint32_t r[32], pc, spr[0x10000];
-static int flag, on, cable = 1, card_in = 1;
+static int flag, on, cable = 1, card_in = 1, host = 2; /* host: 0 Ladegeraet, 1 Windows, 2 Linux und Mac */
 static uint64_t cycles, fed, insns;
 static FILE *card; static uint32_t card_sectors;
 static const char *shots;
@@ -26,7 +26,7 @@ static const char *shots;
 /* ---- Programme und ihre Funktionen */
 struct sym { uint32_t a; char name[40]; };
 static struct prog { const char *name; uint8_t *elf; struct sym *f; int n; uint32_t card, maint, ejected, written; } progs[12], *run; static int nprogs;
-enum { H_NONE, H_LOG, H_SDINIT, H_SDREAD, H_SDWRITE, H_ZERO, H_ONE, H_DISKREAD, H_DISKWRITE, H_USB };
+enum { H_NONE, H_LOG, H_SDINIT, H_SDREAD, H_SDWRITE, H_ZERO, H_ONE, H_DISKREAD, H_DISKWRITE, H_USB, H_SPOKEN, H_SETUP };
 static uint8_t hook[SIZE / 4];
 static uint8_t touched[FLASH / 4096];
 static uint32_t flash_ops, cut_at; /* 0 = kein Stromausfall geplant */
@@ -75,7 +75,7 @@ static void add_prog(char *arg) {
 /* Sprung auf den Programmanfang: welches Programm liegt da, und stimmt es Byte fuer Byte? */
 static void identify(void) {
     static const struct { const char *name; int h; } want[] = {{"log_put", H_LOG}, {"apx_sd_init", H_SDINIT}, {"apx_sd_read", H_SDREAD}, {"sd_read", H_SDREAD},
-        {"apx_sd_write", H_SDWRITE}, {"sd_write", H_SDWRITE}, {"disk_read", H_DISKREAD}, {"disk_write", H_DISKWRITE}, {"sync_wait", H_ZERO}, {"apx_usb_init", H_ZERO}, {"apx_usb_poll", H_USB}, {"apx_usb_receive", H_ZERO}, {"apx_usb_send", H_ZERO}, {"apx_usb_high_speed", H_ZERO}, {"apx_usb_configured", H_ONE}, {"apx_usb_tx_idle", H_ONE}};
+        {"apx_sd_write", H_SDWRITE}, {"sd_write", H_SDWRITE}, {"disk_read", H_DISKREAD}, {"disk_write", H_DISKWRITE}, {"sync_wait", H_ZERO}, {"apx_usb_init", H_ZERO}, {"apx_usb_poll", H_USB}, {"apx_usb_receive", H_ZERO}, {"apx_usb_send", H_ZERO}, {"apx_usb_high_speed", H_ZERO}, {"apx_usb_configured", H_SETUP}, {"px_usb_spoken", H_SPOKEN}, {"apx_usb_tx_idle", H_ONE}};
     char t[160];
     run = 0;
     for (int i = 0; i < nprogs && !run; ++i) {
@@ -233,6 +233,8 @@ static void call(int h) {
     case H_USB: if (run->maint) { pc = run->maint; return; } break; /* die USB-Abfrage fuettert nebenbei den Wachhund */
     case H_ZERO: r[11] = 0; break;
     case H_ONE: r[11] = (uint32_t)cable; break;
+    case H_SPOKEN: r[11] = (uint32_t)(cable && host > 0); break; /* ein PC redet mit der Kamera */
+    case H_SETUP: r[11] = (uint32_t)(cable && host > 1); break; /* und hat sie ganz eingerichtet */
     }
     pc = r[9];
 }
@@ -276,6 +278,7 @@ static void step(void) {
         else if (IS("aus")) power_off();
         else if (IS("an")) { if (on) die("ist schon an", 0); out("SIM: Einschalten\n"); held_button = 1023; boot(); identify(); }
         else if (IS("kabel")) cable = atoi(arg);
+        else if (IS("gegenstelle")) host = !strcmp(arg, "windows") ? 1 : !strcmp(arg, "ladegeraet") ? 0 : 2;
         else if (IS("akku")) akku = (uint32_t)atoi(arg); /* Rohwert von Kanal 9 */
         else if (IS("geschrieben")) { if (!run || !run->written) die("blocks_written fehlt", 0); uint32_t v = (uint32_t)atoi(arg); for (int k = 0; k < 4; ++k) L8(run->written + (uint32_t)k) = (uint8_t)(v >> (8 * k)); }
         else if (IS("uhr")) rtc_base = (uint32_t)atoi(arg) - (uint32_t)(cycles / 144000000u);

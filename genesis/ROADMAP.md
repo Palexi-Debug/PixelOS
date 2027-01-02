@@ -1,6 +1,6 @@
 # Roadmap
 
-[Zur Startseite](../README.md) · Stand: 01.01.2027, PixelOS 1.1, Lifeboat-Kern „1.0“, Recovery „Update 11“
+[Zur Startseite](../README.md) · Stand: 02.01.2027, PixelOS 1.1.1, Lifeboat-Kern „1.0“, Recovery „Update 11“
 
 ## Fertig
 

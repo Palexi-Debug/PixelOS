@@ -7,7 +7,7 @@ Mit Kamera, Galerie, Spielen, einem Rettungssystem, das man nicht so leicht kapu
 
 | | |
 |---|---|
-| **Version** | **1.1** (01.01.2027): Kamera und App arbeiten zusammen. Liegt ganz im Flash, mit Rettungsmenü „Update 11“ und Notfall-Kern 1.0. Der Vorgänger 1.0.10 mit demselben Inhalt ist an der Kamera [geprüft](genesis/TEST_RESULTS.md) |
+| **Version** | **1.1.1** (02.01.2027): Kamera und App arbeiten zusammen, und die Kamera fragt auch an Windows-PCs von selbst nach dem USB-Modus. Liegt ganz im Flash, mit Rettungsmenü „Update 11“ und Notfall-Kern 1.0. Der Vorgänger 1.0.10 mit demselben Inhalt ist an der Kamera [geprüft](genesis/TEST_RESULTS.md) |
 | **Kamera** | Platine `XYX-001-5295G_V03`, Chip AppoTech JT5295, 4 MB RAM, 2 MB Flash, Display 220×176 |
 | **Startet von** | dem eigenen Flash der Kamera, auch ohne Karte. Nur DOOM braucht die microSD-Karte |
 | **Updates** | per Knopf aus der App (Beta) oder über die Karte im Rettungsmenü |
@@ -50,7 +50,7 @@ Alles Fertige liegt unter [Releases](https://github.com/Palexi-Debug/PixelOS/rel
 | `PixelOS-Companion-Windows.zip` | Windows 10 und 11: App und Flash-Paket |
 | `PixelOS-Companion-Linux.tar.gz` | Linux (x86-64): App und Flash-Paket |
 | `PixelOS-Companion-Mac.zip` | Mac mit Apple-Chip: App, ohne Flashen |
-| `PixelOS-1.1-Karte.zip` | Programme für die Speicherkarte: PixelOS, Rettungsmenü, DOOM |
+| `PixelOS-1.1.1-Karte.zip` | Programme für die Speicherkarte: PixelOS, Rettungsmenü, DOOM |
 
 Die App ist nicht signiert. Windows und der Mac warnen deshalb beim ersten Start. Was dann zu tun ist, steht in der `LIES-MICH.txt` im Paket für Windows und Linux und für den Mac auf der Release-Seite.
 
@@ -94,7 +94,7 @@ Die App ist nicht signiert. Windows und der Mac warnen deshalb beim ersten Start
 Danach geht es so weiter, Einzelheiten stehen in der [Roadmap](genesis/ROADMAP.md):
 
 - **1.1 (fertig):** Kamera und App arbeiten enger zusammen: Update und Backup per Knopf, Claude im neuen Stil, flüssige Animationen, das Licht dimmt früher
-- **Companion 1.1 (02.01.2027):** holt neue Versionen selbst von GitHub, zeigt Bau-Nummer und Lizenzen. Windows und Mac sind fertig
+- **1.1.1 mit Companion 1.1 (02.01.2027):** Die Kamera fragt auch unter Windows von selbst nach dem USB-Modus. Die App holt neue Versionen selbst von GitHub, zeigt Bau-Nummer und Lizenzen. Windows und Mac sind fertig
 - **1.2:** mehr Kameras, zuerst die Sony WX220
 - **1.3:** mehr Spiele, vielleicht Emulatoren
 
