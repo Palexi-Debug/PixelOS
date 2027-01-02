@@ -3,7 +3,8 @@
 #define PX_RUN_DISPLAY_H
 
 /* Steckt ein PC dran? Linux und Mac richten jedes Geraet fertig ein (configured). Windows laesst das weg, wenn es keinen Treiber kennt,
- * und den braucht erst der USB-Modus. Angesprochen hat es die Kamera da aber schon, ein Ladegeraet tut das nie. */
+ * und den braucht erst der USB-Modus. Angesprochen hat es die Kamera da aber schon, ein Ladegeraet tut das nie.
+ * Beides bleibt nach dem Abziehen stehen, deshalb apx_usb_unplugged in run_usb.h. */
 _Bool tud_connected(void);
 static __attribute__((noinline)) int px_usb_spoken(void) { return tud_connected(); }
 static int px_pc_there(void) {

@@ -543,4 +543,6 @@
 - Gemeldet: Am Windows-PC geht die Kamera nicht von selbst auf die USB-Seite. Vermutete Ursache: Windows richtet ein Geraet ohne Treiber nicht fertig ein, und die Kamera wartete genau darauf.
 - Jetzt reicht es, dass ein PC die Kamera eine Sekunde lang anspricht. Ein Ladegeraet tut das nie.
 - kern_sim kennt dafuer "gegenstelle windows" und "gegenstelle ladegeraet", neu die Ablaeufe `usb-fragt-unter-windows` und `usb-fragt-nicht-am-ladegeraet`.
-- Bestanden (echte Kamera): von Palexi-Debug getestet, „ok geht“ (02.01.2027). Das Rettungsmenue gibt die Karte unter Windows weiter nicht von selbst her (Recovery unveraendert).
+- Erster Bau an der echten Kamera: Die Frage kommt unter Windows („ok geht“, 02.01.2027). Aber danach galt auch ein Ladegeraet als PC, ausser die Kamera war vorher ganz aus.
+- Ursache: Der USB-Teil merkt das Abziehen nicht und behaelt den letzten PC. Jetzt sagt PixelOS es ihm (`apx_usb_unplugged`, sdk-patches/usb-vergessen.patch). kern_sim merkt sich den PC nun genauso, neu die vier Ablaeufe `usb-ladegeraet-nach-...`. Der erste Bau faellt dort durch, der zweite besteht.
+- Offen (echte Kamera): zweiter Bau. Das Rettungsmenue gibt die Karte unter Windows weiter nicht von selbst her (Recovery unveraendert).

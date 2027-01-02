@@ -1,0 +1,34 @@
+PixelOS-Aenderung am AppoTech-SDK (9d2445c), src/tusb. Anwenden: patch -p1 < diese Datei (im SDK-Ordner).
+Der USB-Teil merkt nicht, wenn das Kabel abgeht. Das Programm kann es ihm jetzt sagen, sonst gilt das naechste Ladegeraet als PC.
+
+diff -ru a/include/appotech/usb.h b/include/appotech/usb.h
+--- a/include/appotech/usb.h	2027-01-02 11:05:25.607879590 +0100
++++ b/include/appotech/usb.h	2027-01-02 11:05:25.619879407 +0100
+@@ -38,6 +38,8 @@
+ enum apx_usb_mode apx_usb_mode(void);
+ void apx_usb_poll(void);
+ int apx_usb_configured(void);
++/* The cable was pulled: forget the host. The controller reports no such event, so the program has to say so. */
++void apx_usb_unplugged(void);
+ int apx_usb_high_speed(void);
+ int apx_usb_suspended(void);
+ unsigned apx_usb_suspend_count(void);
+diff -ru a/src/tusb/usb_tusb.c b/src/tusb/usb_tusb.c
+--- a/src/tusb/usb_tusb.c	2027-01-02 11:05:25.607879590 +0100
++++ b/src/tusb/usb_tusb.c	2027-01-02 11:05:25.619879407 +0100
+@@ -7,6 +7,7 @@
+  * out one packet at a time, which is what src/debug.c expects.
+  */
+ #include "tusb.h"
++#include "device/dcd.h"
+ #include "device/usbd_pvt.h"
+ #include <appotech/soc.h>
+ #include <appotech/usb.h>
+@@ -443,6 +444,7 @@
+ 
+ int apx_usb_tx_idle(void) { return !tx_active; }
+ int apx_usb_configured(void) { return tud_mounted(); }
++void apx_usb_unplugged(void) { dcd_event_bus_signal(0, DCD_EVENT_UNPLUGGED, false); }
+ int apx_usb_high_speed(void) { return high_speed(); }
+ int apx_usb_suspended(void) { return tud_suspended(); }
+ unsigned apx_usb_suspend_count(void) { return suspend_count; }

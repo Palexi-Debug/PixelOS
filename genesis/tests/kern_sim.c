@@ -18,7 +18,8 @@
 #define CORE_END 0x0ac000u
 static uint8_t mem[SIZE], sram[0x8000], flash[FLASH], first[FLASH];
 static uint32_t r[32], pc, spr[0x10000];
-static int flag, on, cable = 1, card_in = 1, host = 2; /* host: 0 Ladegeraet, 1 Windows, 2 Linux und Mac */
+static int flag, on, cable = 1, card_in = 1, host = 2, told; /* host: 0 Ladegeraet, 1 Windows, 2 Linux und Mac. told: so weit kam der letzte PC, das vergisst der USB-Teil beim Abziehen nicht von selbst */
+static void usb_talk(void) { if (cable && host > told) told = host; }
 static uint64_t cycles, fed, insns;
 static FILE *card; static uint32_t card_sectors;
 static const char *shots;
@@ -26,7 +27,7 @@ static const char *shots;
 /* ---- Programme und ihre Funktionen */
 struct sym { uint32_t a; char name[40]; };
 static struct prog { const char *name; uint8_t *elf; struct sym *f; int n; uint32_t card, maint, ejected, written; } progs[12], *run; static int nprogs;
-enum { H_NONE, H_LOG, H_SDINIT, H_SDREAD, H_SDWRITE, H_ZERO, H_ONE, H_DISKREAD, H_DISKWRITE, H_USB, H_SPOKEN, H_SETUP };
+enum { H_NONE, H_LOG, H_SDINIT, H_SDREAD, H_SDWRITE, H_ZERO, H_ONE, H_DISKREAD, H_DISKWRITE, H_USB, H_SPOKEN, H_SETUP, H_UNPLUG };
 static uint8_t hook[SIZE / 4];
 static uint8_t touched[FLASH / 4096];
 static uint32_t flash_ops, cut_at; /* 0 = kein Stromausfall geplant */
@@ -75,7 +76,7 @@ static void add_prog(char *arg) {
 /* Sprung auf den Programmanfang: welches Programm liegt da, und stimmt es Byte fuer Byte? */
 static void identify(void) {
     static const struct { const char *name; int h; } want[] = {{"log_put", H_LOG}, {"apx_sd_init", H_SDINIT}, {"apx_sd_read", H_SDREAD}, {"sd_read", H_SDREAD},
-        {"apx_sd_write", H_SDWRITE}, {"sd_write", H_SDWRITE}, {"disk_read", H_DISKREAD}, {"disk_write", H_DISKWRITE}, {"sync_wait", H_ZERO}, {"apx_usb_init", H_ZERO}, {"apx_usb_poll", H_USB}, {"apx_usb_receive", H_ZERO}, {"apx_usb_send", H_ZERO}, {"apx_usb_high_speed", H_ZERO}, {"apx_usb_configured", H_SETUP}, {"px_usb_spoken", H_SPOKEN}, {"apx_usb_tx_idle", H_ONE}};
+        {"apx_sd_write", H_SDWRITE}, {"sd_write", H_SDWRITE}, {"disk_read", H_DISKREAD}, {"disk_write", H_DISKWRITE}, {"sync_wait", H_ZERO}, {"apx_usb_init", H_ZERO}, {"apx_usb_poll", H_USB}, {"apx_usb_receive", H_ZERO}, {"apx_usb_send", H_ZERO}, {"apx_usb_high_speed", H_ZERO}, {"apx_usb_configured", H_SETUP}, {"px_usb_spoken", H_SPOKEN}, {"apx_usb_unplugged", H_UNPLUG}, {"apx_usb_tx_idle", H_ONE}};
     char t[160];
     run = 0;
     for (int i = 0; i < nprogs && !run; ++i) {
@@ -101,7 +102,7 @@ static void boot(void) { /* wie der Chip: Startblock laut Kopf laden, Einsprung 
     memcpy(mem + (to - BASE), flash + 0x2200, sectors * 512);
     spr[0x8858] = 0x1123; spr[0x885c] = 0x112a8800; spr[0x9800] = 0x701; spr[0x9808] = 0x3fff;
     uint32_t stack = 0x4e00; memcpy(sram + 0x1e6c, &stack, 4); uint32_t cal = 1000; memcpy(sram + 0x1fec, &cal, 4);
-    r[1] = 0x4d00; r[9] = 0; pc = hi << 16 | (lo & 0xffff); on = 1; fed = cycles;
+    r[1] = 0x4d00; r[9] = 0; pc = hi << 16 | (lo & 0xffff); on = 1; fed = cycles; told = 0;
 }
 static void power_off(void) { on = 0; memset(sram, 0x5a, sizeof sram); out("SIM: Strom weg\n"); }
 
@@ -233,8 +234,9 @@ static void call(int h) {
     case H_USB: if (run->maint) { pc = run->maint; return; } break; /* die USB-Abfrage fuettert nebenbei den Wachhund */
     case H_ZERO: r[11] = 0; break;
     case H_ONE: r[11] = (uint32_t)cable; break;
-    case H_SPOKEN: r[11] = (uint32_t)(cable && host > 0); break; /* ein PC redet mit der Kamera */
-    case H_SETUP: r[11] = (uint32_t)(cable && host > 1); break; /* und hat sie ganz eingerichtet */
+    case H_SPOKEN: usb_talk(); r[11] = (uint32_t)(told > 0); break; /* ein PC hat mit der Kamera geredet */
+    case H_SETUP: usb_talk(); r[11] = (uint32_t)(told > 1); break; /* und hat sie ganz eingerichtet */
+    case H_UNPLUG: told = 0; break;
     }
     pc = r[9];
 }

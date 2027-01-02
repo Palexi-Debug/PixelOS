@@ -20,6 +20,9 @@ static void px_run_usb_serve(void) {
 static void px_run_usb(void) {
     if (info.uptime_s > 30) back = 0;
     /* PC angesteckt (nicht nur Ladegeraet): einmal je Anstecken nach dem USB-Modus fragen. */
+    static int powered;
+    if (powered && !info.external_power) apx_usb_unplugged(); /* sonst gilt das naechste Ladegeraet als PC. Nur beim Abziehen: Beim Anstecken redet der PC oft schon, bevor der Strom gemeldet ist */
+    powered = info.external_power;
     if (!info.external_power) {
         asked = 0;
         if (app.usb_on) { app.page = PX_MENU; app.confirm = 0; dirty = 1; } /* Kabel gezogen */
