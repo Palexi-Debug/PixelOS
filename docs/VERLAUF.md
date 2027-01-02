@@ -4,7 +4,7 @@
 
 | Version | Datum | Neu |
 |---|---|---|
-| **1.1.1** | 02.01.2027 | Die Kamera fragt jetzt auch an Windows-PCs von selbst nach dem USB-Modus. Bisher wartete sie darauf, dass der PC sie fertig einrichtet, und das macht Windows ohne Treiber nicht. Zusammen mit PixelOS Companion 1.1.0: Updates von GitHub, Bau-Nummer und Lizenzen. |
+| **1.1.1** | 02.01.2027 | Die Kamera fragt jetzt auch an Windows-PCs von selbst nach dem USB-Modus. Bisher wartete sie darauf, dass der PC sie fertig einrichtet, und das macht Windows ohne Treiber nicht. An der Kamera bestanden. Zusammen mit PixelOS Companion 1.1.0: Updates von GitHub, Bau-Nummer und Lizenzen. |
 | **1.1** | 01.01.2027 | Wie 1.0.10, neu sind nur die Versionsnummer und eine Zeile im Abspann. Zusammen mit Recovery „Update 11“ und PixelOS Companion 1.0.0 für Linux, Windows und Mac. Neu gegenüber 1.0: Update, Backup und Rettungsmenü per Knopf aus der App (Beta), Rettungsmenü in den Optionen, Claude im neuen Stil mit Laptop, flüssige Animationen, Dimmen nach 15 Sekunden, aufgeräumter Code. Die App zeigt, was in jeder Version neu ist |
 | **1.0.10** | 01.01.2027 | Testversion für 1.1. Animationen laufen auch im Leerlauf mit vollen 20 Bildern je Sekunde, das Display behält seinen normalen Takt. Die Bremse aus 0.9.12 und 0.9.13 sparte laut Messung keinen Akku, sah aber wie ein Ruckler aus. An der Kamera geprüft |
 | **1.0.9** | 01.01.2027 | Testversion für den Schlusstest zu 1.1. Das Display wird schon nach 15 statt 30 Sekunden ohne Taste dunkler, denn nur helles Licht kostet messbar Strom. Stromtest und Ruckler-Messung sind nach der Messung wieder raus. Die App zeigt auf der Seite Update, was in jeder Version neu ist. Schlusstest an der Kamera bestanden |
