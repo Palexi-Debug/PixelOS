@@ -94,7 +94,8 @@ Die App ist nicht signiert. Windows und der Mac warnen deshalb beim ersten Start
 Danach geht es so weiter, Einzelheiten stehen in der [Roadmap](genesis/ROADMAP.md):
 
 - **1.1 (fertig):** Kamera und App arbeiten enger zusammen: Update und Backup per Knopf, Claude im neuen Stil, flüssige Animationen, das Licht dimmt früher
-- **1.2:** App unter Windows vollständig, App für den Mac, mehr Kameras
+- **Companion 1.1 (02.01.2027):** holt neue Versionen selbst von GitHub, zeigt Bau-Nummer und Lizenzen. Windows und Mac sind fertig
+- **1.2:** mehr Kameras, zuerst die Sony WX220
 - **1.3:** mehr Spiele, vielleicht Emulatoren
 
 ## Ordner

@@ -94,6 +94,7 @@ Akku sparen: Die Kamera dreht im Leerlauf mit vollem Takt leer, und die Original
 
 1. **Windows:** Erkennen, Auswerfen und Aufträge (Update, Backup, Rettungsmenü) sind seit 01.01.2027 gebaut, von Palexi-Debug am echten PC mit der Kamera getestet („geht alles“). Flashen unter Windows am 01.01.2027 an derselben Kamera bestanden.
 2. **Mac:** dieselbe App, gebaut am 01.01.2027 samt `.app`. Am echten Mac mit der Kamera bestanden. Flashen geht dort nicht.
+   Beides kommt mit **Companion 1.1** heraus (02.01.2027), dazu Updates von GitHub, Bau-Nummer und Lizenzen. **PixelOS 1.2** kommt erst, wenn eine weitere Kamera wirklich etwas kann (Palexi-Debug).
 3. **Mehr Kameras:** zuerst die **Sony WX220**, danach Canon, dann VTech (Palexi-Debug, 01.01.2027). Erst werden die Apps fertig (Palexi-Debug).
 
 **Was zu den Kameras bekannt ist** (Claude, 01.01.2027, nach dem Hardware-Report von Palexi-Debug und GPT; die Reihenfolge darüber gilt):

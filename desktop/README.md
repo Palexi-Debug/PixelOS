@@ -79,6 +79,7 @@ Ein Programm für die Kamera, so wie `.exe` unter Windows. Das Format kommt aus 
 | `pruefen.rs` | Dateien der Kamera erkennen und prüfen |
 | `karte.rs` | Karten finden, sicher kopieren, auswerfen |
 | `fenster.rs` | Nur Windows: Laufwerke und USB-Geräte erkennen, auswerfen, Helfer zum Flashen |
+| `lizenzen.rs`, `lizenzen.py` | Fenster mit allen Lizenzen. Nach jeder Änderung an `Cargo.lock` einmal `python3 lizenzen.py` |
 | `mac.rs`, `mac/` | Nur Mac: dasselbe ohne Flashen, dazu das Paket `PixelOS Companion.app` |
 | `auftrag.rs` | Aufträge an die Kamera über die Karte, Gegenstück zu `genesis/src/order.h` |
 | `arbeit.rs` | Hintergrund: Karte beobachten, Aufträge, Vorschaubilder |
